@@ -41,35 +41,36 @@ jobs:
         run: |
           TAG="v0.7.0-fix.2"
           SHA="$(shasum -a 256 SideStore.ipa | awk '{print $1}')"
-          cat <<NOTES | sed 's/^          //' > release-notes.md
-          ## ä¸­æ
-
-          æ¬çæ¬åºäº SideStore 0.7.0 å¼ååæ¯æå»ºï¼ä¿çå®æ´åè½ï¼åå«ååµç SideBackup.ipaï¼æªå é¤ä»»ä½ç»ä»¶ï¼ï¼åå«ï¼
-
-          - ä¿®å¤å¯å¨æ¶ CoreData èªæ£å¯¼è´çç©ºæéå´©æºã
-          - æ¯æ RPPairing / RSD è¿ç¨éå¯¹ã
-          - éç¨äº iOS 27.2 çè¿æ¥æµè¯ã
-
-          ä½¿ç¨åè¯·å¤ä»½ç°æéå¯¹æä»¶ãç­¾ååå®è£ï¼å¯¼å¥ Remote Pairing æä»¶ï¼å¹¶å¨è¿æ¥è®¾ç½®ä¸­å³é­ Use Local VPNï¼RemotePair Port çç©ºæå¡« 49152ï¼ã
-
-          SHA-256ï¼${SHA}
-
-          æ³¨æï¼IPA æªç­¾åï¼éè¦ç¨ä½ çè¯ä¹¦éç­¾ã
-
-          ## English
-
-          This release is built from the SideStore 0.7.0 development branch and keeps all features, including the embedded SideBackup.ipa. Nothing was removed. It includes:
-
-          - A fix for a startup null-pointer crash during CoreData self-reconciliation.
-          - RPPairing / RSD remote pairing support.
-          - Built for connection testing on iOS 27.2.
-
-          Back up your existing pairing file first. Sign and install the IPA, import the Remote Pairing file, then disable Use Local VPN in Connection settings (leave RemotePair Port empty or set 49152).
-
-          SHA-256: ${SHA}
-
-          Note: the IPA is unsigned; re-sign it with your own certificate.
-          NOTES
+          {
+            printf '%s\n' \
+              '## ä¸­æ' \
+              '' \
+              'æ¬çæ¬åºäº SideStore 0.7.0 å¼ååæ¯æå»ºï¼ä¿çå®æ´åè½ï¼åå«ååµç SideBackup.ipaï¼æªå é¤ä»»ä½ç»ä»¶ï¼ï¼åå«ï¼' \
+              '' \
+              '- ä¿®å¤å¯å¨æ¶ CoreData èªæ£å¯¼è´çç©ºæéå´©æºã' \
+              '- æ¯æ RPPairing / RSD è¿ç¨éå¯¹ã' \
+              '- éç¨äº iOS 27.2 çè¿æ¥æµè¯ã' \
+              '' \
+              'ä½¿ç¨åè¯·å¤ä»½ç°æéå¯¹æä»¶ãç­¾ååå®è£ï¼å¯¼å¥ Remote Pairing æä»¶ã' \
+              '' \
+              "SHA-256ï¼${SHA}" \
+              '' \
+              'æ³¨æï¼IPA æªç­¾åï¼éè¦ç¨ä½ çè¯ä¹¦éç­¾ã' \
+              '' \
+              '## English' \
+              '' \
+              'This release is built from the SideStore 0.7.0 development branch and keeps all features, including the embedded SideBackup.ipa. Nothing was removed. It includes:' \
+              '' \
+              '- A fix for a startup null-pointer crash during CoreData self-reconciliation.' \
+              '- RPPairing / RSD remote pairing support.' \
+              '- Built for connection testing on iOS 27.2.' \
+              '' \
+              'Back up your existing pairing file first. Sign and install the IPA, then import the Remote Pairing file.' \
+              '' \
+              "SHA-256: ${SHA}" \
+              '' \
+              'Note: the IPA is unsigned; re-sign it with your own certificate.'
+          } > release-notes.md
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release delete "$TAG" --yes
           fi
