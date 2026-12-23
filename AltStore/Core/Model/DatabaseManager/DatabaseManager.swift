@@ -356,7 +356,14 @@ public class DatabaseManager: @unchecked Sendable
             let cachedExpirationDate = installedApp.expirationDate
                         
             // Must go after comparing versions to see if we need to update our cached AltStore app bundle.
-            self.reconcileSelfFromSelfBinary(installedApp: installedApp, localAppBundle: localAppBundle, serialNumber: serialNumber)
+            // Keyhole patch: on re-signed nightly builds, the full self-reconcile
+            // path crashes at startup inside CertificateManager. Keep the safe
+            // metadata sync and skip the certificate/keychain calls.
+            installedApp.name = localAppBundle.name
+            installedApp.resignedBundleIdentifier = localAppBundle.bundleIdentifier
+            installedApp.version = localAppBundle.version
+            installedApp.buildVersion = localAppBundle.buildVersion
+            installedApp.certificateSerialNumber = serialNumber
             
             if installedApp.refreshedDate < cachedRefreshedDate
             {
